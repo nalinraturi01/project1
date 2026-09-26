@@ -1,45 +1,125 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
-const Review = require("./review.js"); 
-const listingSchema = new Schema({
+const Review = require("./review.js");
+
+const listingSchema = new Schema(
+  {
     title: {
-        type:String,
-        required:true
+      type: String,
+      required: true,
+      trim: true,
     },
-    description:String,
+
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
     image: {
-        url: String,
-        filename: String,
+      url: String,
+      filename: String,
     },
-    price:Number,
-    location:String,
-    country:String,
+
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    location: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    category: {
+      type: String,
+      enum: [
+        "Trending",
+        "Rooms",
+        "Iconic Cities",
+        "Mountains",
+        "Castles",
+        "Pools",
+        "Beach",
+        "Cabins",
+        "Camping",
+        "Farms",
+        "Arctic",
+        "Domes",
+        "Boats",
+      ],
+      default: "Trending",
+      index: true,
+    },
+
+    maxGuests: {
+      type: Number,
+      required: true,
+      min: 1,
+      default: 2,
+    },
+
     reviews: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: "Review"
-        }
-    ],
-    owner: {
+      {
         type: Schema.Types.ObjectId,
-        ref: "User"
+        ref: "Review",
+      },
+    ],
+
+    owner: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
+
     geometry: {
-    type: {
-      type: String, // Don't do `{ location: { type: String } }`
-      enum: ['Point'], // 'location.type' must be 'Point'
-      required: true
+      type: {
+        type: String,
+        enum: ["Point"],
+        required: true,
+      },
+
+      coordinates: {
+        type: [Number],
+        required: true,
+      },
     },
-    coordinates: {
-      type: [Number],
-      required: true
-    }
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Geospatial index
+listingSchema.index({
+  geometry: "2dsphere",
+});
+
+// Search index
+listingSchema.index({
+  title: "text",
+  location: "text",
+  country: "text",
+});
+
+listingSchema.post("findOneAndDelete", async (listing) => {
+  if (listing) {
+    await Review.deleteMany({
+      _id: {
+        $in: listing.reviews,
+      },
+    });
   }
 });
-listingSchema.post("findOneAndDelete", async (listing) => {
-    if(listing) {
-        await Review.deleteMany({_id: {$in: listing.reviews}});
-    }
-});
+
 const Listing = mongoose.model("Listing", listingSchema);
+
 module.exports = Listing;

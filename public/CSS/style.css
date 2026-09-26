@@ -1,111 +1,210 @@
-body{
+body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
-.container{
+
+.container {
   flex: 1;
 }
 
-/* Navbar */
-.navbar{
-    height: 5rem;
-    background-color: white;
- }
- .fa-compass{
-    color: #fe424d;
-    font-size: 2rem;
- }
- .nav-link{
-    color: #222222 !important;
- }
 
- /* Footer */
-  
- .f-info-links a{
-   text-decoration: none;
-   color: #222222;
- }
- .f-info-links a:hover{
-   text-decoration: underline;
- }
- .f-info-links,.f-info-socials,.f-info-brand{
-   width: 100%;
-   display: flex;
-   align-items: center;
-   justify-content: center;
- }
- .f-info-socials i {
-   font-size: 1.2rem;
-   margin-right: 1rem;
- }
- .f-info{
-   text-align: center;
-   height: 8rem;
-   background-color: #ebebeb;
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: center;
-   align-items: space-evenly;
- }
+/* =========================
+   Navbar
+========================= */
 
-/* cards */
-.listing-card{
+.navbar {
+  height: 5rem;
+  background-color: white;
+}
+
+.fa-compass {
+  color: #fe424d;
+  font-size: 2rem;
+}
+
+.nav-link {
+  color: #222222 !important;
+}
+
+
+/* =========================
+   Footer
+========================= */
+
+.f-info-links a {
+  text-decoration: none;
+  color: #222222;
+}
+
+.f-info-links a:hover {
+  text-decoration: underline;
+}
+
+.f-info-links,
+.f-info-socials,
+.f-info-brand {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.f-info-socials i {
+  font-size: 1.2rem;
+  margin-right: 1rem;
+}
+
+.f-info {
+  text-align: center;
+  height: 8rem;
+  background-color: #ebebeb;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: space-evenly;
+}
+
+
+/* =========================
+   Cards
+========================= */
+
+.listing-card {
   border: none !important;
   margin-bottom: 2rem;
 }
-.card-img-top{
+
+.card-img-top {
   border-radius: 1rem !important;
   width: 100% !important;
   object-fit: cover !important;
 }
-.card-body{
+
+.card-body {
   padding: 0 !important;
 }
-.card-text p{
+
+.card-text p {
   font-weight: 400 !important;
 }
 
-.listing-link{
+.listing-link {
   text-decoration: none;
 }
-/* Card Effect */
 
-.card-img-overlay{
+
+/* =========================
+   Card Effect
+========================= */
+
+.card-img-overlay {
   opacity: 0;
 }
 
-.card-img-overlay:hover{
+.card-img-overlay:hover {
   opacity: 0.2;
   background-color: white;
 }
-/* New Page */
-.add-btn{
+
+
+/* =========================
+   New Page
+========================= */
+
+.add-btn {
   background-color: #fe424d !important;
   border: none !important;
 }
 
-/* Edit Page */
+
+/* =========================
+   Edit Page
+========================= */
+
 .edit-btn {
   background-color: #fe424d !important;
   border: none !important;
 }
 
-/* Show Page */
-.show-img{
+
+/* =========================
+   Show Page
+========================= */
+
+.show-img {
   height: 30vh;
 }
-.btns
-{
+
+.btns {
   display: flex;
 }
 
-.show-card{
+.show-card {
   padding-left: 0;
   padding-right: 0;
 }
 
-#map { 
+
+/* =========================
+   Map
+========================= */
+
+#map {
   height: 400px;
   width: 80vh;
+}
+
+
+/* =========================
+   IMAGE LOADING SKELETON
+========================= */
+
+.image-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #e9ecef;
+}
+
+.image-skeleton {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    #eeeeee 25%,
+    #dddddd 50%,
+    #eeeeee 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.listing-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 20rem;
+  object-fit: cover;
+
+  opacity: 0;
+
+  transition: opacity 0.3s ease;
+}
+
+.listing-image.loaded {
+  opacity: 1;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
