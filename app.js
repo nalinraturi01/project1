@@ -60,6 +60,24 @@ app.engine("ejs", ejsMate);
 
 
 // ================= HELMET / CSP =================
+const sanitize = require('mongo-sanitize');
+const rateLimit = require('express-rate-limit');
+
+// Rate limiting
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limit each IP to 100 requests per windowMs
+    message: 'Too many requests from this IP, please try again after 15 minutes'
+});
+app.use(limiter);
+
+// Data sanitization against NoSQL query injection
+app.use((req, res, next) => {
+    req.body = sanitize(req.body);
+    req.params = sanitize(req.params);
+    // Express 5 makes req.query readonly, so we do not reassign it.
+    next();
+});
 
 app.use(
     helmet({
@@ -296,6 +314,17 @@ app.use(
 
         if (res.headersSent) {
             return next(err);
+        }
+
+        // Fallback for global variables if error occurs before they are set
+        if (res.locals.currUser === undefined) {
+            res.locals.currUser = null;
+        }
+        if (res.locals.success === undefined) {
+            res.locals.success = [];
+        }
+        if (res.locals.error === undefined) {
+            res.locals.error = [];
         }
 
         res

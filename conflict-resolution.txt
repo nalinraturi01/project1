@@ -1,0 +1,21 @@
+# Conflict Resolution Report
+
+## Issue 1: `TypeError: Cannot set property query of #<IncomingMessage> which has only a getter`
+
+### The Conflict:
+The `express-mongo-sanitize` package was crashing when trying to process `req.query`. This happened because the project is using Express version 5 (`"express": "^5.2.1"`). In Express 5, `req.query` was changed to be a read-only getter, meaning you can no longer assign a new object to it directly (`req.query = ...`). The `express-mongo-sanitize` middleware blindly attempts this reassignment, causing a fatal crash on every request.
+
+### The Resolution:
+I removed the `express-mongo-sanitize` middleware and replaced it with a custom middleware utilizing the base `mongo-sanitize` module. The new custom middleware safely targets only `req.body` and `req.params`, avoiding the read-only `req.query` reassignment altogether while preserving our protection against NoSQL injection attacks.
+
+---
+
+## Issue 2: `ReferenceError: currUser is not defined` in `navbar.ejs`
+
+### The Conflict:
+When the app encountered the first crash (`TypeError` from `express-mongo-sanitize`), it immediately jumped to the `// ================= ERROR HANDLER =================` block to render the `error.ejs` template. 
+However, the variable `res.locals.currUser` is normally defined much later in the middleware chain (inside the `// ================= GLOBAL VARIABLES =================` block, after Passport initializes). Because the crash occurred *before* reaching this block, `currUser` remained completely undefined.
+When `error.ejs` attempted to include the `navbar.ejs`, the template engine threw a `ReferenceError` upon hitting `<% if (!currUser) { %>` because EJS cannot evaluate strictly undefined variables unless they are declared.
+
+### The Resolution:
+I updated the global error handler middleware. Before attempting to render `error.ejs`, it now checks if `res.locals.currUser`, `res.locals.success`, and `res.locals.error` are `undefined`. If they are, it assigns them fallback values (`null` or `[]`). This ensures that the layout and navbar templates will always have the minimum required context to render correctly, even if a fatal error occurs very early in the application's lifecycle.
